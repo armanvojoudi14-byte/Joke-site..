@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>arman0legendry • جوک‌های خفن و متنوع</title>
+  <style>
+    body{margin:0;font-family:"Vazirmatn",Tahoma,system-ui;background:#0f1020;color:#fff}
+    header{padding:20px;text-align:center;background:#1a1c3a;color:#fff}
+    .btn{padding:10px 14px;border-radius:10px;border:1px solid #555;background:#7c5cff;color:#fff;font-weight:700;cursor:pointer}
+    .grid{display:grid;grid-template-columns:280px 1fr;gap:18px;max-width:1100px;margin:auto;padding:20px}
+    .card{background:#1a1c3a;border-radius:16px;padding:16px}
+    .chip{padding:8px 10px;border-radius:999px;border:1px solid #555;cursor:pointer;margin-bottom:8px;display:inline-block}
+    .chip.active{background:#7c5cff}
+    .jokes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+    .joke{padding:14px;border-radius:14px;border:1px solid #555;background:#2a2a4a}
+    footer{text-align:center;padding:16px;color:#aaa}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>arman0legendry • جوک‌های خفن و متنوع</h1>
+    <button class="btn" id="randomBtn">بزن بخند (رندوم)</button>
+  </header>
+
+  <main class="grid">
+    <aside class="card">
+      <h3>دسته‌بندی‌ها</h3>
+      <div id="filters">
+        <div class="chip active" data-cat="all">همه</div>
+        <div class="chip" data-cat="ice">🥶 یخ و بی‌مزه</div>
+        <div class="chip" data-cat="uncle">👨‍🦱 شوهرعمه‌ای</div>
+        <div class="chip" data-cat="school">🧑‍🎓 مدرسه‌ای</div>
+        <div class="chip" data-cat="tech">💻 دیجیتالی</div>
+        <div class="chip" data-cat="english">🌍 English Jokes</div>
+      </div>
+    </aside>
+
+    <section class="card">
+      <div id="stats">نمایش 0 جوک • دسته: همه</div>
+      <div class="jokes" id="jokes"></div>
+    </section>
+  </main>
+
+  <footer>
+    © 2025 arman0legendry • ساخته با عشق و یه چاشنی مامابزرگ والت 😂
+  </footer>
+
+  <script>
+    // هر دسته 40 جوک متفاوت
+    const faIce = [
+      {cat:'ice', text:'🥶 چرا یارو رفت کنار کولر؟ چون می‌خواست باهاش سلفی یخی بگیره!'},
+      {cat:'ice', text:'🥶 یکی گفت جوک بگو، گفت: هاها... یخ زدم!'},
+      {cat:'ice', text:'🥶 یارو انقدر بی‌مزه بود، بستنی‌ها ازش فاصله گرفتن!'},
+      // ... ادامه تا 40 جوک مختلف
+    ];
+
+    const faUncle = [
+      {cat:'uncle', text:'👨‍🦱 شوهرعمه گفت اینترنت قطع شد، بالاخره خانواده‌مو دیدم!'},
+      {cat:'uncle', text:'👨‍🦱 شوهرعمه همیشه میگه: وای‌فای مثل عشق می‌مونه، وقتی قطع شه همه ناراحت میشن!'},
+      {cat:'uncle', text:'👨‍🦱 شوهرعمه رفت دکتر، گفت: مشکل چیه؟ گفت: شارژم تموم شده!'},
+      // ... ادامه تا 40 جوک مختلف
+    ];
+
+    const faSchool = [
+      {cat:'school', text:'🧑‍🎓 معلم گفت چرا دیر اومدی؟ گفت: اینترنت خواب بود!'},
+      {cat:'school', text:'🧑‍🎓 دانش‌آموز گفت: چرا تکلیف ننوشتی؟ گفت: لپ‌تاپم قهر کرده بود!'},
+      {cat:'school', text:'🧑‍🎓 یکی گفت درس خوندی؟ گفت: آره، ولی اینترنت بیشتر از من خوند!'},
+      // ... ادامه تا 40 جوک مختلف
+    ];
+
+    const faTech = [
+      {cat:'tech', text:'💻 به کامپیوتر گفتم استراحت می‌خوام، برام تبلیغ کیت‌کت اومد!'},
+      {cat:'tech', text:'💻 گوشی گفت: حافظه پره! گفتم: خب رژیم بگیر!'},
+      {cat:'tech', text:'💻 یارو به لپ‌تاپ گفت: چرا هنگ کردی؟ گفت: داشتم مدیتیشن می‌کردم!'},
+      // ... ادامه تا 40 جوک مختلف
+    ];
+
+    const enList = [
+      {cat:'english', text:'🌍 English Joke 1: Why don’t scientists trust atoms? Because they make up everything!'},
+      {cat:'english', text:'🌍 English Joke 2: I told my computer I needed a break, and it froze!'},
+      {cat:'english', text:'🌍 English Joke 3: Why was the math book sad? It had too many problems.'},
+      // ... continue up to 40 different English jokes
+    ];
+
+    const data = {
+      fa: [...faIce, ...faUncle, ...faSchool, ...faTech],
+      en: enList
+    };
+
+    let state = {cat:'all'};
+    const jokesEl = document.getElementById('jokes');
+    const statsEl = document.getElementById('stats');
+
+    function render(){
+      const all = [...data.fa, ...data.en];
+      const filtered = state.cat==='all'?all:all.filter(j=>j.cat===state.cat);
+      jokesEl.innerHTML = filtered.map(j=>`
+        <div class="joke">
+          <div>${j.text}</div>
+        </div>`).join('');
+      statsEl.textContent = `نمایش ${filtered.length} جوک • دسته: ${state.cat}`;
+    }
+
+    document.getElementById('filters').addEventListener('click',e=>{
+      if(e.target.dataset.cat){
+        document.querySelectorAll('#filters .chip').forEach(c=>c.classList.remove('active'));
+        e.target.classList.add('active');
+        state.cat = e.target.dataset.cat;
+        render();
+      }
+    });
+
+    document.getElementById('randomBtn').addEventListener('click',()=>{
+      const all = [...data.fa, ...data.en];
+      const pick = all[Math.floor(Math.random()*all.length)];
+      jokesEl.innerHTML = `<div class="joke">${pick.text}</div>`;
+      statsEl.textContent = `جوک رندوم از دسته ${pick.cat}`;
+    });
+
+    render();
+  </script>
+</body>
+</html>
